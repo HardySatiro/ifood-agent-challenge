@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "numero": null,
+  "criado_em": null,
+  "ultimo_contato": null,
+  "base": {
+    "nome": null,
+    "negocio": null,
+    "tipo": null,
+    "fase": null,
+    "cidade": null,
+    "plataforma_entrega": null,
+    "contato": null
+  },
+  "dados": {
+    "preferencias": {},
+    "pedidos": [],
+    "compras_combinadas": [],
+    "equipamentos": {},
+    "habilidades": {},
+    "observacoes": []
+  },
+  "negocio": {
+    "orcamento_complementos": null,
+    "taxa_plataforma": null,
+    "moeda": "BRL",
+    "prazo_desafio_dias": null
+  },
+  "fontes": [],
+  "status": "novo",
+  "pendencias": [
+    "identificar o cliente",
+    "validar contato e local de entrega",
+    "confirmar orçamento e taxa"
+  ],
+  "historico": []
+}
