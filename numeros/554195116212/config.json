@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "numero": "554195116212",
+  "criado_em": "2026-12-22",
+  "ultimo_contato": null,
+  "base": {
+    "nome": "Dona Maria",
+    "negocio": "Sabor da Maria",
+    "tipo": "cozinha artesanal / delivery",
+    "fase": "primeiro lançamento",
+    "cidade": null,
+    "plataforma_entrega": null,
+    "contato": null
+  },
+  "dados": {
+    "canal": {
+      "provedor": "WAHA",
+      "sessao": "zappro",
+      "webhook": "http://host.docker.internal:8644/webhooks/waha"
+    },
+    "preferencias": {},
+    "pedidos": [],
+    "compras_combinadas": [],
+    "equipamentos": {},
+    "habilidades": {},
+    "observacoes": [
+      "Configuração criada a partir do desafio e do README; confirmar cidade, plataforma e dados de conta."
+    ]
+  },
+  "negocio": {
+    "orcamento_complementos": 80.00,
+    "taxa_plataforma": 0.10,
+    "moeda": "BRL",
+    "prazo_desafio_dias": 7
+  },
+  "fontes": [
+    "desafio-senior-ai-engineer.md",
+    "despensa_dona_maria_revisado.xlsx",
+    "despensa_precos_dona_maria_revisado.xlsx",
+    "README.md"
+  ],
+  "status": "em_setup",
+  "pendencias": [
+    "contato de submissão do desafio",
+    "cidade/área de entrega",
+    "plataforma de entrega confirmada",
+    "cardápio final aprovado (nomes/descrições)",
+    "equipamentos e habilidades declarados",
+    "dados da conta da plataforma, se houver"
+  ],
+  "historico": [
+    {
+      "data": "2026-12-22",
+      "resumo": "Criada a pasta de base a partir do desafio e do README.",
+      "campos": ["base", "negocio", "pendencias"]
+    }
+  ]
+}

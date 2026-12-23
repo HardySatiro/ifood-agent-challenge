@@ -1,0 +1,380 @@
+{
+  "origem": {
+    "despensa": "despensa_dona_maria_revisado.xlsx",
+    "precos": "despensa_precos_dona_maria_revisado.xlsx",
+    "observacao": "custo_unitario = preco_total_pago / quantidade_comprada, convertido para a unidade base (kg, L ou un)."
+  },
+  "moeda": "BRL",
+  "ingredientes": [
+    {
+      "ingrediente": "Arroz branco tipo 1",
+      "quantidade_em_estoque": 5.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 5.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 24.9,
+      "unidade_base": "kg",
+      "custo_unitario": 4.98
+    },
+    {
+      "ingrediente": "Feijão carioquinha",
+      "quantidade_em_estoque": 3.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 3.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 27.0,
+      "unidade_base": "kg",
+      "custo_unitario": 9.0
+    },
+    {
+      "ingrediente": "Feijão preto",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 9.6,
+      "unidade_base": "kg",
+      "custo_unitario": 9.6
+    },
+    {
+      "ingrediente": "Peito de frango",
+      "quantidade_em_estoque": 2.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 2.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 28.0,
+      "unidade_base": "kg",
+      "custo_unitario": 14.0
+    },
+    {
+      "ingrediente": "Carne moída (patinho)",
+      "quantidade_em_estoque": 1.5,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.5,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 42.0,
+      "unidade_base": "kg",
+      "custo_unitario": 28.0
+    },
+    {
+      "ingrediente": "Carne de panela (acém)",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 23.2,
+      "unidade_base": "kg",
+      "custo_unitario": 23.2
+    },
+    {
+      "ingrediente": "Miolo de alcatra",
+      "quantidade_em_estoque": 0.8,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.8,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 34.0,
+      "unidade_base": "kg",
+      "custo_unitario": 42.5
+    },
+    {
+      "ingrediente": "Bacon",
+      "quantidade_em_estoque": 0.5,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.5,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 11.95,
+      "unidade_base": "kg",
+      "custo_unitario": 23.9
+    },
+    {
+      "ingrediente": "Ovos",
+      "quantidade_em_estoque": 30.0,
+      "unidade_estoque": "un",
+      "quantidade_comprada": 30.0,
+      "unidade_comprada": "un",
+      "preco_total_pago": 24.0,
+      "unidade_base": "un",
+      "custo_unitario": 0.8
+    },
+    {
+      "ingrediente": "Farinha de trigo",
+      "quantidade_em_estoque": 2.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 2.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 10.3,
+      "unidade_base": "kg",
+      "custo_unitario": 5.15
+    },
+    {
+      "ingrediente": "Farinha de mandioca",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 8.6,
+      "unidade_base": "kg",
+      "custo_unitario": 8.6
+    },
+    {
+      "ingrediente": "Macarrão espaguete",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 13.99,
+      "unidade_base": "kg",
+      "custo_unitario": 13.99
+    },
+    {
+      "ingrediente": "Polenta (fubá)",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 10.0,
+      "unidade_base": "kg",
+      "custo_unitario": 10.0
+    },
+    {
+      "ingrediente": "Batata",
+      "quantidade_em_estoque": 3.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 3.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 18.0,
+      "unidade_base": "kg",
+      "custo_unitario": 6.0
+    },
+    {
+      "ingrediente": "Queijo mussarela",
+      "quantidade_em_estoque": 0.5,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.5,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 20.0,
+      "unidade_base": "kg",
+      "custo_unitario": 40.0
+    },
+    {
+      "ingrediente": "Queijo parmesão ralado",
+      "quantidade_em_estoque": 0.2,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.2,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 8.58,
+      "unidade_base": "kg",
+      "custo_unitario": 42.9
+    },
+    {
+      "ingrediente": "Tomate",
+      "quantidade_em_estoque": 2.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 2.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 16.0,
+      "unidade_base": "kg",
+      "custo_unitario": 8.0
+    },
+    {
+      "ingrediente": "Cebola",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 4.0,
+      "unidade_base": "kg",
+      "custo_unitario": 4.0
+    },
+    {
+      "ingrediente": "Alho",
+      "quantidade_em_estoque": 0.3,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.3,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 6.0,
+      "unidade_base": "kg",
+      "custo_unitario": 20.0
+    },
+    {
+      "ingrediente": "Óleo de soja",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "L",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "L",
+      "preco_total_pago": 9.0,
+      "unidade_base": "L",
+      "custo_unitario": 9.0
+    },
+    {
+      "ingrediente": "Manteiga",
+      "quantidade_em_estoque": 0.5,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.5,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 20.0,
+      "unidade_base": "kg",
+      "custo_unitario": 40.0
+    },
+    {
+      "ingrediente": "Sal",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 1.85,
+      "unidade_base": "kg",
+      "custo_unitario": 1.85
+    },
+    {
+      "ingrediente": "Açúcar",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 4.28,
+      "unidade_base": "kg",
+      "custo_unitario": 4.28
+    },
+    {
+      "ingrediente": "Leite integral",
+      "quantidade_em_estoque": 2.0,
+      "unidade_estoque": "L",
+      "quantidade_comprada": 2.0,
+      "unidade_comprada": "L",
+      "preco_total_pago": 10.0,
+      "unidade_base": "L",
+      "custo_unitario": 5.0
+    },
+    {
+      "ingrediente": "Couve",
+      "quantidade_em_estoque": 0.5,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.5,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 6.0,
+      "unidade_base": "kg",
+      "custo_unitario": 12.0
+    },
+    {
+      "ingrediente": "Salsinha (cheiro-verde)",
+      "quantidade_em_estoque": 0.1,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.1,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 2.1,
+      "unidade_base": "kg",
+      "custo_unitario": 21.0
+    },
+    {
+      "ingrediente": "Caldo de carne (tempero)",
+      "quantidade_em_estoque": 0.2,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.2,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 1.42,
+      "unidade_base": "kg",
+      "custo_unitario": 7.1
+    },
+    {
+      "ingrediente": "Açafrão em pó (cúrcuma)",
+      "quantidade_em_estoque": 0.2,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.2,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 2.16,
+      "unidade_base": "kg",
+      "custo_unitario": 10.8
+    },
+    {
+      "ingrediente": "Alcaparras",
+      "quantidade_em_estoque": 2.0,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 2.0,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 82.0,
+      "unidade_base": "kg",
+      "custo_unitario": 41.0
+    },
+    {
+      "ingrediente": "Amêndoa fatiada",
+      "quantidade_em_estoque": 0.3,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.3,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 18.0,
+      "unidade_base": "kg",
+      "custo_unitario": 60.0
+    },
+    {
+      "ingrediente": "Chantilly",
+      "quantidade_em_estoque": 0.5,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.5,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 23.67,
+      "unidade_base": "kg",
+      "custo_unitario": 47.34
+    },
+    {
+      "ingrediente": "Leite ninho em pó",
+      "quantidade_em_estoque": 0.4,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.4,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 15.18,
+      "unidade_base": "kg",
+      "custo_unitario": 37.95
+    },
+    {
+      "ingrediente": "Cobertura de chocolate",
+      "quantidade_em_estoque": 1.0,
+      "unidade_estoque": "un",
+      "quantidade_comprada": 1.0,
+      "unidade_comprada": "un",
+      "preco_total_pago": 79.9,
+      "unidade_base": "un",
+      "custo_unitario": 79.9
+    },
+    {
+      "ingrediente": "Azeite de oliva extra virgem",
+      "quantidade_em_estoque": 0.5,
+      "unidade_estoque": "L",
+      "quantidade_comprada": 0.5,
+      "unidade_comprada": "L",
+      "preco_total_pago": 30.99,
+      "unidade_base": "L",
+      "custo_unitario": 61.98
+    },
+    {
+      "ingrediente": "Aceto balsâmico",
+      "quantidade_em_estoque": 0.5,
+      "unidade_estoque": "L",
+      "quantidade_comprada": 0.5,
+      "unidade_comprada": "L",
+      "preco_total_pago": 12.99,
+      "unidade_base": "L",
+      "custo_unitario": 25.98
+    },
+    {
+      "ingrediente": "Canela em pó",
+      "quantidade_em_estoque": 0.1,
+      "unidade_estoque": "kg",
+      "quantidade_comprada": 0.1,
+      "unidade_comprada": "kg",
+      "preco_total_pago": 1.83,
+      "unidade_base": "kg",
+      "custo_unitario": 18.3
+    },
+    {
+      "ingrediente": "Adoçante líquido",
+      "quantidade_em_estoque": 0.1,
+      "unidade_estoque": "L",
+      "quantidade_comprada": 0.1,
+      "unidade_comprada": "L",
+      "preco_total_pago": 1.9,
+      "unidade_base": "L",
+      "custo_unitario": 19.0
+    }
+  ]
+}
