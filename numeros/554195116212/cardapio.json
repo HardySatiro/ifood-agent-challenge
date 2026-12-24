@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "numero": "554195116212",
+  "atualizado_em": "2026-12-22",
+  "status": "rascunho",
+  "moeda": "BRL",
+  "itens": [
+    {
+      "id": "macarrao-frango-tomate",
+      "nome": "Macarrão com frango e tomate",
+      "apresentacao": "porção",
+      "preco_venda": 7.59,
+      "margem_alvo": 0.20,
+      "origem": "README.md — cardápio final da demo",
+      "observacoes": "Nome e descrição finais a confirmar."
+    },
+    {
+      "id": "escondidinho-carne-pure",
+      "nome": "Escondidinho de carne com purê",
+      "apresentacao": "porção",
+      "preco_venda": 9.35,
+      "margem_alvo": 0.20,
+      "origem": "README.md — cardápio final da demo",
+      "observacoes": "Nome e descrição finais a confirmar."
+    },
+    {
+      "id": "frango-grelhado-batatas-arroz",
+      "nome": "Frango grelhado com batatas e arroz",
+      "apresentacao": "porção",
+      "preco_venda": 9.16,
+      "margem_alvo": 0.20,
+      "origem": "README.md — cardápio final da demo",
+      "observacoes": "Nome e descrição finais a confirmar."
+    }
+  ],
+  "pendencias": [
+    "nomes e descrições finais",
+    "confirmar preços com a Dona Maria",
+    "vincular receitas e ingredientes"
+  ]
+}
