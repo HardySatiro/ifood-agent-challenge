@@ -1,0 +1,14 @@
+{
+  "farinha de rosca": {
+    "quantidade": 0.5,
+    "unidade": "kg",
+    "preco_total": 5.0,
+    "fonte": "Preço informado pela Dona Maria: R$ 5 por pacote de 500 g (estimativa dela)"
+  },
+  "leite condensado": {
+    "quantidade": 0.395,
+    "unidade": "kg",
+    "preco_total": 7.4,
+    "fonte": "Extra Mercado, Leite Condensado Integral Qualitá Caixa 395g, R$ 7,40, consultado em 24/12/2026 (estimativa de mercado)"
+  }
+}

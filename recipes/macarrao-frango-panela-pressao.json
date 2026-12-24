@@ -1,0 +1,22 @@
+{
+  "nome": "Macarrão com frango na panela de pressão",
+  "rendimento": "4 porções",
+  "fontes": [
+    "Receitas Ninja, 'Macarrão de Panela de Pressão com Frango', https://www.receitasninja.com/macarrao-panela-pressao-frango/, acesso em 24/12/2026. Adaptação: tomate fresco e extrato no lugar do molho de tomate pronto; água omitida."
+  ],
+  "equipamentos": ["panela de pressão"],
+  "habilidades": ["refogar", "cozinhar na pressão"],
+  "ingredientes": [
+    {"ingrediente": "macarrão espaguete", "quantidade": 0.25, "unidade": "kg"},
+    {"ingrediente": "peito de frango", "quantidade": 0.3, "unidade": "kg"},
+    {"ingrediente": "cebola", "quantidade": 0.15, "unidade": "kg"},
+    {"ingrediente": "alho", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "óleo de soja", "quantidade": 0.03, "unidade": "L"},
+    {"ingrediente": "tomate", "quantidade": 0.4, "unidade": "kg"},
+    {"ingrediente": "extrato", "quantidade": 0.03, "unidade": "kg"},
+    {"ingrediente": "salsinha (cheiro-verde)", "quantidade": 0.02, "unidade": "kg"},
+    {"ingrediente": "queijo parmesão ralado", "quantidade": 0.03, "unidade": "kg"},
+    {"ingrediente": "sal", "quantidade": 0.005, "unidade": "kg"},
+    {"ingrediente": "pimenta do reino", "quantidade": 0.002, "unidade": "kg"}
+  ]
+}

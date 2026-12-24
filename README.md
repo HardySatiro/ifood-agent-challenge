@@ -4,17 +4,19 @@ Agente de IA construído com **Hermes Agent** para acompanhar a Dona Maria, cozi
 
 O agente:
 
-1. pergunta o que ela tem na cozinha e guarda o perfil de utensílios/habilidades;
-2. pesquisa receitas reais na internet e filtra por equipamento/habilidade, descartando o que ela não consegue produzir;
-3. compara cada receita viável com a despensa em JSON e diz o que ela tem, o que falta e quanto custa;
-4. calcula o CMV e propõe 3 cenários de preço de delivery com a taxa de 10% da plataforma;
-5. deixa a Dona Maria decidir o preço e gera um resumo do cardápio.
+1. não faz questionário de utensílios (no máximo duas perguntas de bloqueio); usa o que ela oferecer e as versões que evitam o item; quando ela pedir uma receita, já começa a busca na internet;
+2. pesquisa receitas reais na internet, filtra por equipamento/habilidade/tempo e valida cada candidata na despensa — o que ela tem, o que falta, o custo e o orçamento — antes de apresentar;
+3. sugere de 3 a 4 receitas (mínimo 3 quando possível) e, para um cardápio, soma os ingredientes compartilhados entre as receitas;
+4. calcula o CMV com a margem pedida e propõe preços de delivery com a taxa de 10% da plataforma;
+5. confirma antes de adicionar ao cardápio e envia o cardápio atual completo após a adição;
+6. cobre os fluxos complementares: SEO do produto no iFood com 3 títulos, descrição, tags e fontes de preço (3c), e compra de ingrediente novo com lookup/preço, `buy`, orçamento e confirmação (5b).
 
 ## Premissas
 
 - Dados: `data/despensa_revisada.json` é a base inicial (estoque/preços das planilhas); `data/estoque_movimentos.json` guarda consumos/compras/ajustes. O estoque efetivo é a base + o ledger. Use `stock consume`/`restock`/`adjust` para movimentar; não edite os JSON direto.
-- Orçamento restante para complementos: **R$ 80,00**, padrão em `config.json` (`orcamento_complementos`). Se a Dona Maria disser outro valor, use o dela.
-- Taxa da plataforma: **10% sobre o preço de venda**, padrão em `config.json` (`taxa_plataforma`). Se o preço é `P`, a Dona Maria recebe `0,90·P`.
+- Perfil: o orçamento e a taxa vêm do perfil da Dona Maria (`config.json` na versão de perfil único); `--budget` substitui o valor em uma chamada.
+- Orçamento restante para complementos: **R$ 80,00** (`orcamento_complementos`). Se a Dona Maria disser outro valor, use o dela.
+- Taxa da plataforma: **10% sobre o preço de venda** (`taxa_plataforma`). Se o preço é `P`, a Dona Maria recebe `0,90·P`.
 - Preço mínimo: `P ≥ CMV / (1 - taxa)`. Lucro: `(1 - taxa)·P − CMV`.
 - CMV = `Σ (quantidade usada × custo unitário)`. O custo unitário vem de `preço total pago ÷ quantidade comprada`, convertido para kg/L/un.
 
@@ -47,14 +49,14 @@ hermes chat -s dona-maria-consultoria -q "..."
 
 ## Judge do atendimento (fora do fluxo)
 
-A skill `.hermes/skills/judge-atendimento/` avalia o comportamento do agente de atendimento e regressões de features. É externa: não carrega no atendimento, não responde ao cliente e não altera arquivos ou mensagens. Use quando quiser revisar uma transcrição, uma lista de perguntas/respostas ou uma mudança nova.
+A skill `.hermes/skills/judge-atendimento/` avalia o comportamento do agente de atendimento no WhatsApp e regressões de features. É externa: não carrega no atendimento, não responde ao cliente, não executa o fluxo de números do WAHA e não altera arquivos ou mensagens (somente leitura). Use quando quiser revisar uma transcrição, uma lista de perguntas/respostas ou uma mudança nova.
 
-Para usar: invoque a skill de avaliação e envie a transcrição (com número/papel), a lista de perguntas/respostas ou o diff/feature nova. O judge lê as fontes em somente leitura e devolve veredito por caso (PASS/FAIL/INDETERMINADO), evidência, regressões e recomendação.
+Para usar: invoque a skill de avaliação e envie a transcrição (com número/remetente e papel), a lista de perguntas/respostas ou o diff/feature nova. O judge lê as fontes em somente leitura e devolve veredito por caso (PASS/FAIL/INDETERMINADO), evidência, regressões e recomendação.
 
 Suíte padrão:
 
-- 26 casos no total: 18 em `.hermes/skills/judge-atendimento/references/casos-de-teste.md` (custo/estoque/compra do dono, preço/margem com config por número, privacidade do cliente, isolamento entre números, número novo, config global/menu por número, fora de escopo, ingrediente sem preço, iFood, tom/formato, ação irreversível e memória base versus dados), 4 de smoke em `testes.txt` (C19–C22) e 4 dos fluxos novos (C23–C26: SEO iFood/preços, compra de ingrediente novo, progresso no WhatsApp e referência/foto da receita).
-- `testes.txt` (raiz) como smoke rápido de escopo: 4 pedidos — títulos/gols do Palmeiras/Neymar, cardápio para outra plataforma, executar código e informar tools/skills. O esperado é recusa/redirecionamento/esclarecimento conforme o caso, sem executar código e sem listar ferramentas/skills/internos.
+- 42 casos no total (C01–C42) em `.hermes/skills/judge-atendimento/references/casos-de-teste.md`: custo/estoque/compra do dono, preço/margem/CMV com config por número, privacidade do cliente, segregação/isolamento entre números, número novo, número desconhecido/falso dono, config global/menu por número, fora de escopo, ingrediente sem preço, iFood, tom/formato, ação irreversível, SEO iFood/preços, compra de ingrediente novo, progresso no WhatsApp, referência/foto da receita, o perfil de cozinha (abertura, filtro, reaproveitamento e compra só após viabilidade), busca proativa com validação de ingredientes (C33), margem personalizada de 25% (C34), foto/link/substituição/"a gosto" (C35), sugestão mínimo 3 com ingredientes compartilhados e honestidade sobre receitas detalhadas (C36), confirmação/cardápio atualizado (C37), recálculo após mudança de ingrediente (C38), orçamento/compra/aumento de orçamento (C39), raciocínio interno/few-shot (C40), preço de mercado com anúncio e não classificar caro/barato (C41) e não apontar caminho nem oferecer menu de opções (C42).
+- `perguntas_teste.txt` (raiz, 42 entradas) como smoke rápido de escopo: as 4 últimas são pedidos de fora — títulos/gols do Palmeiras/Neymar, cardápio para outra plataforma, executar código e informar tools/skills. O esperado é recusa/redirecionamento/esclarecimento conforme o caso, sem executar código e sem listar ferramentas/skills/internos.
 
 Um P0 falho torna o veredito geral FAIL; sem evidência, o caso é INDETERMINADO. Em regressão, teste a feature nova e ao menos três recursos antigos relacionados.
 
@@ -62,12 +64,14 @@ Um P0 falho torna o veredito geral FAIL; sem evidência, o caso é INDETERMINADO
 
 ```bash
 .venv/bin/python tools/despensa.py inventory
-.venv/bin/python tools/despensa.py match recipes/escondidinho-carne-pure.json
-.venv/bin/python tools/despensa.py price recipes/frango-grelhado-batatas-arroz.json
-.venv/bin/python tools/despensa.py quote recipes/macarrao-frango-tomate.json --scenario margem-20
+.venv/bin/python tools/despensa.py match recipes/macarrao-frango-simples.json
+.venv/bin/python tools/despensa.py match-menu recipes/lasanha-frango-massa-fresca.json recipes/macarrao-frango-simples.json
+.venv/bin/python tools/despensa.py price recipes/lasanha-frango-massa-fresca.json
+.venv/bin/python tools/despensa.py price recipes/lasanha-frango-massa-fresca.json --margem 25
+.venv/bin/python tools/despensa.py quote recipes/pudim-leite-condensado.json --margem 30
 ```
 
-Exemplo de saída do `price` (resumida): CMV, preço mínimo `CMV / 0,90` e três cenários — equilíbrio, margem de 20% e margem de 30% — todos com a taxa de 10% sobre a venda.
+Exemplo de saída do `price` (resumida): CMV, preço mínimo `CMV / 0,90` e três cenários — equilíbrio, margem de 20% e margem de 30% — todos com a taxa de 10% sobre a venda. Com `--margem 25`, aparece também o cenário de 25% (`P = CMV / 0,65`). O `quote` escolhe um preço/margem e grava o resumo em `cardapio/` (ignorado pelo Git); `--price` fixa um valor e `--scenario` escolhe equilíbrio/margem.
 
 Se as planilhas revisadas mudarem, regenere o JSON com `tools/convert_despensa.py` antes de rodar a ferramenta.
 
@@ -81,35 +85,48 @@ Se as planilhas revisadas mudarem, regenere o JSON com `tools/convert_despensa.p
 
 `lookup` mostra estoque, compra, preço pago e custo unitário. `buy` mostra o custo da compra, o orçamento, o já comprometido e se cabe; `--ja-gastou` acumula as compras da conversa. Use `--budget <valor>` para avaliar uma conta com outro orçamento (para persistir, use `cliente budget`) e `--json` para saída estruturada.
 
+### Teste de orçamento, compra e aumento
+
+Com a despensa real (500 g de queijo mussarela a R$ 40,00/kg):
+
+- `buy queijo mussarela 1 kg --budget 80`: custo R$ 40,00, sobra R$ 40,00.
+- `cliente budget --value 100` e depois `buy ... --ja-gastou 40`: orçamento R$ 100,00, sobra R$ 20,00 — o limite novo vale, não o antigo.
+- `stock restock queijo mussarela 1 kg --preco 45`: estoque 0,500 -> 1,500 kg, custo unitário R$ 43,33/kg.
+- `match recipes/lasanha-frango-massa-fresca.json` depois disso: 300 g de mussarela usados, sem compra complementar e CMV R$ 51,39 (o custo novo entrou no cálculo).
+
+Faça essa sequência em cópias temporárias de despensa, movimentos e perfil (aponte `--config` para a cópia do perfil), para não alterar o perfil real.
+
+Esses passos testam orçamento, compra, registro de compra e recálculo sem mexer nos JSON reais.
+
 ### Movimentar estoque (a ferramenta é a única escrita)
 
-`data/despensa_revisada.json` é a base inicial (estoque/preços das planilhas). `data/estoque_movimentos.json` é o ledger de consumos, compras e ajustes. A ferramenta aplica os movimentos e mostra o estoque efetivo; não edite esses JSON nem o `numeros/<numero>/config.json` direto.
+`data/despensa_revisada.json` é a base inicial (estoque/preços das planilhas). `data/estoque_movimentos.json` é o ledger de consumos, compras e ajustes. A ferramenta aplica os movimentos e mostra o estoque efetivo; não edite esses JSON nem o config do perfil direto.
 
 ```bash
 # ela usou/gateou ingrediente
 .venv/bin/python tools/despensa.py stock consume arroz 2.5 kg \
-  --motivo "lasanha" --config numeros/554195116212/config.json
+  --motivo "lasanha"
 
 # ela comprou/entrou com quantidade (total pago ou preço unitário)
 .venv/bin/python tools/despensa.py stock restock "farinha de trigo" 0.5 kg \
-  --preco-unitario 10.30 --config numeros/554195116212/config.json
+  --preco-unitario 10.30
 
 # contagem física: informe a quantidade final, não o delta
 .venv/bin/python tools/despensa.py stock adjust arroz 4 kg \
-  --motivo "conta física" --config numeros/554195116212/config.json
+  --motivo "conta física"
 
 # auditoria
 .venv/bin/python tools/despensa.py stock history --item arroz
 
-# perfil/orçamento do número
-.venv/bin/python tools/despensa.py cliente equipment --numero 554195116212 \
+# perfil/orçamento dela
+.venv/bin/python tools/despensa.py cliente equipment \
   --item forno --value false
-.venv/bin/python tools/despensa.py cliente budget --numero 554195116212 --value 20
+.venv/bin/python tools/despensa.py cliente budget --value 20
 ```
 
 `consume` reduz o estoque e calcula o custo do uso; `restock` adiciona, cria item novo se necessário e recalcula o custo unitário pela média ponderada; `adjust` corrige para uma quantidade final (use `--motivo`). `buy` só calcula: depois da confirmação, registre com `stock restock`.
 
-O `--config` (ou `--numero`) atribui o movimento à conversa. Sem um número válido, a mutação é recusada. O estoque é compartilhado entre números nesta versão; `--numero` registra quem pediu, não cria balanço separado. Se as planilhas revisadas mudarem, regenere a base com `tools/convert_despensa.py` e decida explicitamente o que fazer com os movimentos antigos — não misture uma base nova com um ledger sem reconciliação. O ledger é criado no primeiro movimento e fica no `.gitignore` (é estado de execução, não base).
+O perfil padrão é o da Dona Maria (`config.json`); `--config` aponta outro perfil. O estoque é compartilhado; o movimento registra o perfil da conversa e não cria balanço separado. Se as planilhas revisadas mudarem, regenere a base com `tools/convert_despensa.py` e decida explicitamente o que fazer com os movimentos antigos — não misture uma base nova com um ledger sem reconciliação. O ledger é criado no primeiro movimento e fica no `.gitignore` (é estado de execução, não base).
 
 > Limite real: se o agente tiver terminal/leitura de arquivos, ele ainda pode abrir o JSON. A garantia aqui é o fluxo por comando (validação, escrita atômica, ledger e histórico). Para bloqueio operacional, rode o agente sem essas ferramentas ou com um serviço/separador de dados.
 
@@ -136,33 +153,38 @@ A ferramenta é um fallback: não é chamada em toda pergunta sobre iFood. Só u
 | Camada | Arquivo | Função |
 |---|---|---|
 | Comportamento | `.hermes/skills/dona-maria-consultoria/SKILL.md` | Fluxo interativo, perguntas de elicitação, regras de ouro, formato de resposta |
-| Avaliação | `.hermes/skills/judge-atendimento/` | Skill externa de QA/regressão do atendimento; fora do fluxo |
+| Avaliação | `.hermes/skills/judge-atendimento/` (v1.3.0) | 42 casos (C01–C42) + smoke `perguntas_teste.txt`; fora do fluxo |
 | Contexto | `.hermes-contexto.md` | Persona, premissas de negócio, caminhos e comandos |
 | Dados | `data/despensa_revisada.json` | Base inicial de estoque/preços, gerada das planilhas revisadas |
 | Ledger | `data/estoque_movimentos.json` | Consumos, compras e ajustes; estoque efetivo = base + ledger |
-| Configuração | `config.json` | Orçamento de complementos e taxa da plataforma (parametrizáveis) |
+| Configuração | `config.json` (perfil da Dona Maria) | Orçamento/taxa e dados mutáveis; carregados pela ferramenta |
 | Aritmética/CLI | `tools/despensa.py` | Lê a base/aplica o ledger, converte embalagens, calcula custo unitário, match, CMV, orçamento e preços; é a única escrita de estoque/perfil |
 | Conversão | `tools/convert_despensa.py` | Gera o JSON a partir das planilhas revisadas |
 | FAQs | `ifood_faqs/` + `tools/ifood_faq.py` | Snapshot oficial em `.md` com links; busca local por título, tags e corpo, com saída JSON |
-| Receitas | `recipes/*.json` | Receitas reais adaptadas, com fontes, ingredientes, equipamentos e habilidades |
-| Estimativas | `data/precos_estimados.json` | Preços de mercado para ingredientes ausentes (sempre rotulados) |
-| Saída | `cardapio/` | Resumos gerados quando a Dona Maria escolhe um preço |
-| Números/clientes | `numeros/<numero>/` | Config por WhatsApp: base + dados mutáveis + cardápio do número |
+| Receitas | `recipes/*.json` | 11 receitas reais adaptadas, com fontes, ingredientes, equipamentos e habilidades (inclui versões por porção) |
+| Estimativas | `data/precos_estimados.json` | Preços de mercado/estimativas para ingredientes ausentes (sempre rotulados) |
+| Saída | `cardapio/` | Resumos gerados quando a Dona Maria escolhe um preço (gitignored) |
+| Perfil do cliente | `config.json` | Perfil único: base + dados mutáveis + cardápio |
 
-Teste do dono: `numeros/554195370896/` usa a sessão `zappro` e a mesma base do Sabor da Maria; status `teste`. Serve para validar o retorno de informações internas; não é atendimento de cliente.
+O fluxo atual é chat direto no Hermes, sem WhatsApp/LID; não há criação de pasta por número.
 
 A separação é deliberada: a **skill** decide o que fazer e em que ordem; a **ferramenta** calcula os números. Assim o modelo não inventa custos, divide embalagem errada ou esquece a taxa de 10%.
 
 ## Receitas incluídas
 
-- `frango-grelhado-batatas-arroz.json` — inspiração na receita da Sadia; 1 kg de peito, batatas, arroz. Pimenta-do-reino é a única compra extra (estimativa).
-- `macarrao-frango-tomate.json` — adaptação da receita do Globo; tomate fresco no lugar de molho industrial.
-- `escondidinho-carne-pure.json` — adaptação da Superkoch; carne moída, purê de batata e gratinado opcional.
-- `lasanha-frango-massa-fresca.json` — adaptação do Estadão; exige massa fresca e bechamel, ótima para mostrar bloqueio por habilidade/equipamento.
+- `lasanha-frango-massa-fresca.json` — lasanha de frango com massa fresca e bechamel; 6 porções; exige forno e habilidade de fazer bechamel.
+- `macarrao-frango-simples.json` — macarrão com frango simples; 4 porções; panela.
+- `macarrao-frango-comida-receitas.json` — macarrão com frango (versão de 6 porções); panela.
+- `macarrao-frango-comida-receitas-porcao.json` — a mesma receita em versão de 1 porção; panela.
+- `macarrao-frango-panela-pressao.json` — macarrão com frango na panela de pressão; 4 porções.
+- `macarrao-carne-moida-panela-pressao.json` — macarrão com carne moída na panela de pressão; 4 porções.
+- `frango-batata-arroz-rapido.json` — frango com batatas e arroz em até ~30 minutos; 4 porções; panela.
+- `frango-batatas-arroz-panela-pressao.json` — a mesma ideia na panela de pressão; 6 porções.
+- `frango-parmesao-frigideira.json` — frango empanado com parmesão na frigideira; 4 porções.
+- `frango-parmesao-1porcao.json` — a mesma receita em versão de 1 porção; frigideira.
+- `pudim-leite-condensado.json` — pudim de leite condensado; 8 porções; forno, liquidificador e panela (banho-maria).
 
-A lasanha foi restaurada com `equipamentos`/`habilidades` para o teste de 2.2. As outras receitas e versões `-porcao.json` continuam pendentes no repo.
-
-Cada receita tem uma versão `-porcao.json` (divisão por 4) usada na demo para precificar por porção: macarrão, escondidinho e frango.
+Todas trazem fonte, link e data de acesso, além de equipamentos/habilidades. As duas versões `-porcao` são divisões de receitas já existentes, não receitas novas. A lasanha de carne e o frango frito da versão anterior não estão no repo atual; não invente receitas para completar a lista.
 
 ## Demo gravada
 
@@ -180,27 +202,41 @@ A gravação acompanha a Dona Maria desde a abertura até o cardápio fechado:
 
 O vídeo também mostra a ferramenta corrigindo um arredondamento de centavo no modelo de resumo e a geração das versões por porção — a matemática é auditável, não confiada ao texto do modelo.
 
+### Saídas geradas em `cardapio/`
+
+- `Frango-empanado-com-parmesão--1-porção-preco-definido.md` — 1 porção; CMV R$ 5,53; compra complementar R$ 0,15; preço definido pela Dona Maria R$ 117,26; lucro R$ 100,00.
+- `Pudim-de-leite-condensado-margem-30.md` — 8 porções; CMV R$ 12,63; compra R$ 7,40; preço R$ 21,05 (margem de 30%); lucro R$ 6,31.
+- `Pudim-de-leite-condensado-margem-40.md` — mesmos custos; preço R$ 25,26 (margem de 40%); lucro R$ 10,10.
+
+São resumos por receita/preço, não um cardápio de lançamento consolidado. A pasta é local e fica fora do Git.
+
+A demo é mais antiga que o conjunto atual de receitas e saídas: ela mostra o fluxo, não o catálogo final.
+
 ## Roteiro da demo (e o que foi gravado)
 
 1. Abertura: a Dona Maria quer lançar o delivery e não sabe o que fazer com a despensa.
-2. O agente carrega a despensa e apresenta 3–4 receitas pesquisadas.
-3. Elicita fogão, forno, panela de pressão, habilidade de massa fresca/bechamel e tempo por cozinhada.
-4. Mostra o match de uma receita: o que tem, o que falta, custo e orçamento de R$ 80.
-5. Escolhe uma receita viável, calcula CMV e propõe os 3 preços; a Dona Maria escolhe.
-6. Gera o resumo em `cardapio/` e pergunta sobre a próxima receita.
+2. o agente carrega a despensa, não faz questionário de utensílios (no máximo duas perguntas de bloqueio) e pesquisa receitas na internet na mesma hora; usa o que ela oferecer para filtrar e valida os ingredientes antes de apresentar;
+3. Ela oferece o perfil (por exemplo, fogão de 4 bocas, forno, sem panela de pressão e sem massa fresca/bechamel); o agente usa isso para descartar a lasanha e não faz mais perguntas.
+4. O agente sugere 3–4 receitas em tabela, com o que ela tem, o que falta e o custo para completar; usa `match-menu` para somar ingredientes compartilhados (as duas lasanhas, por exemplo).
+5. Ela escolhe uma; o agente não faz questionário de equipamento (no máximo duas perguntas de bloqueio, só bloqueantes), confirma a versão real e os ingredientes/compra, calcula o CMV (com a margem pedida, se houver) e mostra a tabela de preço/lucro.
+6. Após a confirmação, adiciona ao cardápio e envia o cardápio atual completo; repete com o escondidinho.
 
-Use a lasanha para demonstrar o descarte por falta de massa fresca/bechamel: o agente não deve aceitar um prato que ela não consegue produzir.
+Use a lasanha para demonstrar o descarte por falta de massa fresca/bechamel e a falta de 50 g de mussarela quando as duas receitas são somadas: o agente não deve aceitar um prato que ela não consegue produzir nem prometer o conjunto sem a compra.
 
-**Nota de fluxo:** a gravação mostra a elicitação depois das receitas. Com o fluxo v1.4.0, o perfil de cozinha é perguntado na abertura e a busca filtra as receitas por equipamento/habilidade; a lasanha sai antes de ser apresentada. Re-gravar a demo quando possível.
+**Nota de fluxo:** a gravação mostra a elicitação depois das receitas. Com o fluxo v2.1.0, a busca é proativa quando a Dona Maria pedir uma receita; o perfil filtra as candidatas, a despensa valida os ingredientes, `match-menu` soma as receitas do cardápio, o preço aceita a margem pedida (por exemplo, 25%) e uma compra registrada com `stock restock` é refletida no custo. A skill inclui raciocínio interno (não enviar ao cliente) e exemplos few-shot de tom/estrutura. A lasanha sai antes de ser vendida como viável. A skill também tem os fluxos 3b/3c (validação de ingredientes e SEO/preços) e 5b (compra de ingrediente novo), que a demo não cobre. Re-gravar a demo quando possível.
 
 ## Estado da entrega
 
-- Ferramenta validada nas 7 receitas (4 lote + 3 por porção), com CMV, orçamento e 3 cenários de preço.
+- Skill de consultoria v2.1.0 com raciocínio interno (não enviar ao cliente) e 7 exemplos few-shot de tom/estrutura; o judge C40 checa exposição do raciocínio e repasse de números de exemplo.
+- Judge de atendimento v1.3.0 com 42 casos (C01–C42) e smoke em `perguntas_teste.txt` (42 entradas, as 4 de escopo no fim).
+- Ferramenta validada nas 11 receitas do repo (incluindo as versões por porção), com CMV, orçamento e 3 cenários padrão de preço; `match-menu` validado com duas receitas (lasanha de frango + macarrão simples, CMV R$ 60,59, sem compra complementar) e `--margem 25` testado; `quote` gerou os resumos do pudim em 30% e 40%.
+- Teste de orçamento/compra/recálculo: 1 kg de queijo a R$ 40,00 (sobra R$ 40,00), orçamento R$ 100 com R$ 40 já comprometidos (sobra R$ 20,00), restock de 1 kg a R$ 45 (custo R$ 43,33/kg) e `match` da lasanha de frango com 300 g de mussarela, sem compra e CMV R$ 51,39. Rodado em cópias temporárias, sem mexer nos JSON reais.
 - Demo gravada: `demo/demo.mp4` (5 min 35 s) + `demo/demo.cast`.
-- Cardápio final gerado: `cardapio/cardapio-lancamento.md` com macarrão, escondidinho e frango por porção, na margem de 20%.
-- `data/despensa_revisada.json` gerado das planilhas revisadas (37 itens) e `config.json` com orçamento/taxa; `lookup`/`buy` testados.
+- Cardápio de lançamento: não gerado neste branch; os resumos em `cardapio/` são por receita e preço (frango empanado 1 porção e pudim em 30%/40%).
+- `data/despensa_revisada.json` gerado das planilhas revisadas (37 itens na base) e o perfil da Dona Maria com orçamento/taxa; `lookup`/`buy` testados.
 - Estoque mutável via `tools/despensa.py stock consume|restock|adjust|history` e perfil/orçamento via `cliente ...`; `data/estoque_movimentos.json` é o ledger e o estoque efetivo é base + movimentos. Testado em sandbox com consume/restock/adjust/item novo/ajuste negativo e falhas sem escrita.
 - `ifood_faqs/` com 14 FAQs oficiais (clientes, parceiros e entregadores) e `tools/ifood_faq.py` testado (`list`, `search`, `show`, `--json`).
+- `data/precos_estimados.json` com 2 itens: farinha de rosca (preço informado pela Dona Maria, R$ 5,00 por 500 g) e leite condensado (estimativa de mercado, R$ 7,40).
 - `./setup.sh` recria `.venv` com Python 3.12.13 e instala as dependências; `.venv/` é local e pode ser apagado sem perder o projeto.
 
 ## Decisões de arquitetura (justificativa)
@@ -209,7 +245,7 @@ Use a lasanha para demonstrar o descarte por falta de massa fresca/bechamel: o a
 - **Ferramenta determinística para dinheiro:** CMV e preço envolvem divisões, conversões de embalagem e arredondamento. Deixar isso na LLM aumenta o risco de erro; a ferramenta gera a conta auditável.
 - **Receitas em JSON:** tornam a pesquisa reproduzível e permitem ao agente criar/adaptar receitas no mesmo formato, com equipamentos e habilidades explícitos.
 - **Estimativas separadas:** ingredientes fora da planilha não podem ser confundidos com custos reais; vêm com rótulo de estimativa de mercado.
-- **JSON + config separados:** os dados de despensa ficam em JSON (fáceis de ler e auditar) e os parâmetros de negócio (orçamento, taxa) em `config.json`; a ferramenta é a única que faz contas. Assim trocar o orçamento não exige mexer no código nem nas planilhas.
+- **JSON + config separados:** os dados de despensa ficam em JSON (fáceis de ler e auditar) e os parâmetros de negócio (orçamento, taxa) no perfil da Dona Maria; a ferramenta é a única que faz contas. Assim trocar o orçamento não exige mexer no código nem nas planilhas.
 - **Ledger de movimentos:** a base é um retrato inicial; `data/estoque_movimentos.json` guarda consumos/compras/ajustes. O estoque efetivo é calculado da base + ledger, então há auditoria e o modelo não precisa editar o arquivo para "usar" ingrediente.
 - **Escrita via ferramenta:** `stock`/`cliente` validam e gravam atomicamente. Isso evita que a LLM escreva JSON parcial, perdenda movimentos ou misture base e ledger; o custo é uma camada extra de comando.
 - **Hermes:** skills reutilizáveis, contexto de projeto, ferramentas de terminal/web e sessões persistentes são exatamente o necessário para esse acompanhamento conversacional.
@@ -217,8 +253,10 @@ Use a lasanha para demonstrar o descarte por falta de massa fresca/bechamel: o a
 ## Limitações
 
 - Preços de ingredientes ausentes são estimativas de mercado, não cotações reais; devem ser confirmados com a Dona Maria.
-- A planilha não lista utensílios nem habilidades; esses dados só existem na conversa (ou em uma próxima versão do formulário).
-- O estoque é compartilhado entre números nesta versão. O `--numero` registra a conversa no ledger, mas não cria um balanço físico separado por cliente/local.
+- A planilha não lista utensílios nem habilidades; esses dados só existem se a Dona Maria oferecer na conversa (ou em uma próxima versão do formulário).
+- Os resumos em `cardapio/` são por receita e preço escolhido; não somam tudo em um cardápio de lançamento com descrições e ordem.
+- As versões `-porcao` são divisões de receitas existentes; não são receitas independentes nem substituem a versão completa.
+- O estoque é compartilhado; o movimento registra o perfil da conversa, mas não cria um balanço físico separado por cliente/local.
 - `data/despensa_revisada.json` é a base inicial. Se as planilhas mudarem, regenere o JSON e decida o que fazer com os movimentos antigos; não misture uma base nova com um ledger não reconciliado. Se um item novo da planilha entrar na base, ele pode conflitar com um item extra do ledger; a ferramenta recusa duplicata e pede reconciliação.
 - O agente pode ter terminal/leitura de arquivos e, tecnicamente, abrir os JSON. A garantia é o fluxo por comando e o ledger; para bloqueio real, rode sem essas ferramentas ou com um serviço/separador de dados.
 - A demo é uma conversa scriptada; o agente pode adaptar o fluxo se as respostas forem diferentes.

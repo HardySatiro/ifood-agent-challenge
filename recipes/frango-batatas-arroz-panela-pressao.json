@@ -1,0 +1,19 @@
+{
+  "nome": "Frango com batatas e arroz na panela de pressão",
+  "rendimento": "6 porções",
+  "fontes": [
+    "ChefGostoso, 'Frango na pressão', https://www.chefgostoso.com/receita/frango-na-pressao-161903, acesso em 24/12/2026. Adaptação: peito de frango em cubos no lugar das sobrecoxas; louro e sachê de tempero retirados; sal e pimenta ajustam o tempero."
+  ],
+  "equipamentos": ["panela de pressão"],
+  "habilidades": ["refogar", "cozinhar na pressão"],
+  "ingredientes": [
+    {"ingrediente": "peito de frango", "quantidade": 1.2, "unidade": "kg"},
+    {"ingrediente": "batata", "quantidade": 1.5, "unidade": "kg"},
+    {"ingrediente": "cebola", "quantidade": 0.15, "unidade": "kg"},
+    {"ingrediente": "alho", "quantidade": 0.015, "unidade": "kg"},
+    {"ingrediente": "extrato", "quantidade": 0.02, "unidade": "kg"},
+    {"ingrediente": "arroz branco tipo 1", "quantidade": 0.8, "unidade": "kg"},
+    {"ingrediente": "sal", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "pimenta do reino", "quantidade": 0.005, "unidade": "kg"}
+  ]
+}

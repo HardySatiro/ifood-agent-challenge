@@ -1,0 +1,20 @@
+{
+  "nome": "Frango com batatas e arroz",
+  "rendimento": "4 porções",
+  "fontes": [
+    "Gerador Receitas, 'Frango com Batata e Arroz: Receita Rápida e Deliciosa (30 Minutos)', https://geradorreceitas.com.br/receitas/frango-com-batata-e-arroz-receita-rapida, acesso em 24/12/2026."
+  ],
+  "equipamentos": ["panela"],
+  "habilidades": ["refogar", "cozinhar arroz"],
+  "ingredientes": [
+    {"ingrediente": "peito de frango", "quantidade": 0.5, "unidade": "kg"},
+    {"ingrediente": "arroz branco tipo 1", "quantidade": 0.32, "unidade": "kg"},
+    {"ingrediente": "batata", "quantidade": 0.6, "unidade": "kg"},
+    {"ingrediente": "cebola", "quantidade": 0.15, "unidade": "kg"},
+    {"ingrediente": "alho", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "óleo de soja", "quantidade": 0.03, "unidade": "L"},
+    {"ingrediente": "salsinha (cheiro-verde)", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "Sal", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "pimenta do reino", "quantidade": 0.005, "unidade": "kg"}
+  ]
+}

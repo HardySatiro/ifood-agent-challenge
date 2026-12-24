@@ -1,0 +1,22 @@
+{
+  "nome": "Macarrão com frango",
+  "rendimento": "6 porções",
+  "fontes": [
+    "Comida e Receitas, 'Receita de Macarrão com frango', https://www.comidaereceitas.com.br/massas/macarrao-com-frango.html, acesso em 24/12/2026."
+  ],
+  "equipamentos": ["panela"],
+  "habilidades": ["refogar", "cozinhar macarrão"],
+  "ingredientes": [
+    {"ingrediente": "azeite de oliva extra virgem", "quantidade": 0.06, "unidade": "L"},
+    {"ingrediente": "cebola", "quantidade": 0.15, "unidade": "kg"},
+    {"ingrediente": "alho", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "tomate", "quantidade": 0.9, "unidade": "kg"},
+    {"ingrediente": "extrato", "quantidade": 0.05, "unidade": "kg"},
+    {"ingrediente": "peito de frango", "quantidade": 0.3, "unidade": "kg"},
+    {"ingrediente": "salsinha (cheiro-verde)", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "macarrão espaguete", "quantidade": 0.5, "unidade": "kg"},
+    {"ingrediente": "Queijo parmesão ralado", "quantidade": 0.05, "unidade": "kg"},
+    {"ingrediente": "Sal", "quantidade": 0.005, "unidade": "kg"},
+    {"ingrediente": "pimenta do reino", "quantidade": 0.002, "unidade": "kg"}
+  ]
+}

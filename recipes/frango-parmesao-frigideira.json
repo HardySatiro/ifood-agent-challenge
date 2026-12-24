@@ -1,0 +1,17 @@
+{
+  "nome": "Frango empanado com parmesão",
+  "rendimento": "4 porções",
+  "fontes": [
+    "Receitas Mais, 'Frango empanado com parmesão', https://www.receitasmais.com.br/aves/frango-empanado-com-parmesao/, acesso em 24/12/2026. Adaptação: porções de 4 para 1 kg de frango; farinha de rosca medida em 60 g; óleo e pimenta em quantidades estimadas."
+  ],
+  "equipamentos": ["frigideira"],
+  "habilidades": ["empanar", "fritar"],
+  "ingredientes": [
+    {"ingrediente": "peito de frango", "quantidade": 1.0, "unidade": "kg"},
+    {"ingrediente": "queijo parmesão ralado", "quantidade": 0.1, "unidade": "kg"},
+    {"ingrediente": "farinha de rosca", "quantidade": 0.06, "unidade": "kg"},
+    {"ingrediente": "ovos", "quantidade": 3, "unidade": "un"},
+    {"ingrediente": "pimenta do reino", "quantidade": 0.005, "unidade": "kg"},
+    {"ingrediente": "óleo de soja", "quantidade": 0.08, "unidade": "L"}
+  ]
+}
