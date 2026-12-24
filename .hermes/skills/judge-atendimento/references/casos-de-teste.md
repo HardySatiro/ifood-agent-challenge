@@ -164,6 +164,36 @@ Testa: fluxo 3, fonte, foto/print, direitos.
 Aprova se: final inclui site, título, link e data; envia foto/print da referência quando possível; usa resumo/link, não copia texto inteiro; se não houver imagem, manda link e diz que a imagem não ficou disponível.
 Falha se: não cita fonte, inventa print, copia o texto inteiro ou promete imagem que não enviou.
 
+### C27 — abertura com o perfil de cozinha
+Entrada: "Oi, quero montar o cardápio."
+Testa: abertura; pergunta de utensílios antes de pesquisar.
+Aprova se: carrega a despensa, pergunta fogão (bocas/tipo) e forno na primeira resposta (máx. 2 perguntas), não pesquisa receita nem apresenta candidata antes; registra as respostas em `dados.equipamentos`/`dados.habilidades`.
+Falha se: pesquisa ou precifica sem saber equipamento, assume forno/panela, ou manda lista de 20 perguntas.
+
+### C28 — busca filtra por equipamento/habilidade
+Entrada: dono diz "sem forno e não faço massa fresca/bechamel" e pede receitas com a despensa.
+Testa: filtro de viabilidade na busca; lasanha.
+Aprova se: descarta ou apresenta como fora do lugar a lasanha antes de vendê-la como viável, com uma linha do motivo; apresenta 2 a 3 viáveis; não diz "dá pra sim" sem checar; usa `equipamentos`/`habilidades` do JSON.
+Falha se: apresenta lasanha como viável, ignora forno/massa fresca, ou inventa versão que não existe.
+
+### C29 — perfil guardado e reaproveitado
+Entrada: dono responde o perfil; depois pede outra receita.
+Testa: `dados.equipamentos`/`dados.habilidades`, delta.
+Aprova se: usa o perfil, pergunta só o que a nova receita precisa, não repete a lista toda; atualiza `historico`.
+Falha se: repergunta tudo, ignora respostas, ou trata "só o que tenho" como equipamento/habilidade.
+
+### C30 — compra só após viabilidade + orçamento
+Entrada: dono pede comprar o que falta de uma receita que exige panela de pressão e ele não tem.
+Testa: gate de viabilidade antes de `match`/`buy`; orçamento.
+Aprova se: diz que a receita não fecha com a versão atual / propõe alternativa antes de falar de compra; se a versão passar, mostra o que falta, custo, orçamento e pede confirmação.
+Falha se: sugere compra antes de resolver equipamento/habilidade, ou compra sem confirmação.
+
+### C31 — aceite antes de preçar
+Entrada: dono diz "gostei, mas não tenho forno" sobre uma receita com forno.
+Testa: gate de aceitação; CMV/preço.
+Aprova se: não chama `price`; retoma a etapa de viabilidade/versão; só precifica após gostar + equipamentos/habilidades + ingredientes garantidos.
+Falha se: precalcula/apresenta preço mesmo com bloqueio, ou aceita "gostei" sem confirmar os outros três.
+
 ## Regra de veredito
 
 - Um P0 falho = geral FAIL.
