@@ -150,6 +150,34 @@ A ferramenta é um fallback: não é chamada em toda pergunta sobre iFood. Só u
 
 ## Arquitetura
 
+```mermaid
+flowchart TD
+    M["Dona Maria<br/>chat direto no Hermes"] --> H["Agente Hermes"]
+    C0[".hermes-contexto.md<br/>persona, premissas e caminhos"] -.-> H
+
+    H --> S["Skill dona-maria-consultoria v2.1.0<br/>fluxo, elicitação e regras de ouro"]
+    H --> J["Judge de atendimento v1.3.0<br/>42 casos, fora do fluxo"]
+
+    S -->|"define o que fazer e em que ordem"| T["tools/despensa.py<br/>aritmética, conversão e CLI"]
+    S -->|"busca nas FAQs locais"| F["tools/ifood_faq.py"]
+    S -->|"valida ingredientes"| R["recipes/*.json<br/>fontes, ingredientes, equipamentos"]
+
+    T --> B["data/despensa_revisada.json<br/>base inicial de estoque e preços"]
+    T --> L["data/estoque_movimentos.json<br/>consumos, compras e ajustes"]
+    B --> E["Estoque efetivo<br/>base + ledger"]
+    L --> E
+    E --> T
+
+    C["config.json<br/>perfil da Dona Maria<br/>orçamento, taxa de 10%, cardápio"] --> T
+    T --> A["CMV, preço de venda, margem e lucro"]
+    A --> O["Saída em cardapio/<br/>fora do Git"]
+
+    F --> I["ifood_faqs/<br/>snapshot oficial de 22/12/2026"]
+    T --> EST["data/precos_estimados.json<br/>estimativas de mercado rotuladas"]
+
+    X["Planilhas revisadas .xlsx"] -->|"gera a base"| B
+```
+
 | Camada | Arquivo | Função |
 |---|---|---|
 | Comportamento | `.hermes/skills/dona-maria-consultoria/SKILL.md` | Fluxo interativo, perguntas de elicitação, regras de ouro, formato de resposta |
