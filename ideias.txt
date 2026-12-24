@@ -1,0 +1,6 @@
+Features extras:
+    [x] Agente para SEO do produto no iFood junto com pesquisa de preços na internet — fluxo 3b na skill (3 títulos, descrição, tags, fontes de preço, validação de compra).
+    [x] Validar que usuário pode comprar novos ingredientes — fluxo 5b na skill (lookup/inventory, preço/estimativa, buy, confirmação).
+    [x] Judge com skill/novo agente, incluindo pergunta respondível/fora de escopo/desejável — .hermes/skills/judge-atendimento/ (26 casos, fora do atendimento).
+    [x] Atualizações de progresso no WhatsApp e referência/foto na busca de receitas — instruções 1 e 2 na skill.
+    [x] Tool base FAQ do iFood — implementada (ifood_faqs/ + tools/ifood_faq.py), snapshot 22/12/2026.
