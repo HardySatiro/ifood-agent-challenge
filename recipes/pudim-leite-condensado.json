@@ -1,0 +1,15 @@
+{
+  "nome": "Pudim de leite condensado",
+  "rendimento": "8 porções",
+  "fontes": [
+    "TudoGostoso, 'Pudim de leite condensado', https://www.tudogostoso.com.br/receita/31593-pudim-de-leite-condensado.html, acesso em 24/12/2026. Adaptação: 1 lata de leite condensado de 395 g; 1 lata de leite medida pela lata do leite condensado (395 ml); 1 xícara de chá de açúcar ≈ 200 g; 1/2 xícara de água da torneira (≈ 100 ml) na calda, sem custo de compra."
+  ],
+  "equipamentos": ["forno", "liquidificador", "panela"],
+  "habilidades": ["bater no liquidificador", "ferver calda de caramelo", "assar em banho-maria"],
+  "ingredientes": [
+    {"ingrediente": "leite condensado", "quantidade": 0.395, "unidade": "kg"},
+    {"ingrediente": "leite integral", "quantidade": 0.395, "unidade": "L"},
+    {"ingrediente": "ovos", "quantidade": 3, "unidade": "un"},
+    {"ingrediente": "açúcar", "quantidade": 0.2, "unidade": "kg"}
+  ]
+}

@@ -1,5 +1,19 @@
 {
-  "orcamento_complementos": 80.00,
-  "taxa_plataforma": 0.10,
-  "moeda": "BRL"
+  "orcamento_complementos": 80.0,
+  "taxa_plataforma": 0.1,
+  "moeda": "BRL",
+  "dados": {
+    "observacoes": [
+      "Escolheu o macarrão com frango com parmesão (6 porções) como prato preferido"
+    ]
+  },
+  "historico": [
+    {
+      "data": "2026-12-24",
+      "resumo": "Observação adicionada: Escolheu o macarrão com frango com parmesão (6 porções) como prato preferido",
+      "campos": [
+        "dados.observacoes"
+      ]
+    }
+  ]
 }

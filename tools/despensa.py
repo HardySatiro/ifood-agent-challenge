@@ -16,20 +16,19 @@ Uso:
   .venv/bin/python tools/despensa.py price recipes/frango-grelhado-batatas-arroz.json
   .venv/bin/python tools/despensa.py quote recipes/frango-grelhado-batatas-arroz.json --scenario margem-20
 
-Movimentação de estoque (a ferramenta é a única escrita):
-  .venv/bin/python tools/despensa.py stock consume arroz 2.5 kg --motivo "lasanha" --config numeros/554195116212/config.json
-  .venv/bin/python tools/despensa.py stock restock arroz 1 kg --preco 6.00 --config numeros/554195116212/config.json
-  .venv/bin/python tools/despensa.py stock adjust arroz 4 kg --motivo "conta física" --config numeros/554195116212/config.json
+Movimentação de estoque (a ferramenta é a única escrita; usa o perfil padrão da Dona Maria):
+  .venv/bin/python tools/despensa.py stock consume arroz 2.5 kg --motivo "lasanha"
+  .venv/bin/python tools/despensa.py stock restock arroz 1 kg --preco 6.00
+  .venv/bin/python tools/despensa.py stock adjust arroz 4 kg --motivo "conta física"
   .venv/bin/python tools/despensa.py stock history --item arroz
 
-Perfil/orçamento do número (também somente pela ferramenta):
-  .venv/bin/python tools/despensa.py cliente equipment --numero 554195116212 --item forno --value false
-  .venv/bin/python tools/despensa.py cliente budget --numero 554195116212 --value 20
+Perfil/orçamento da Dona Maria (também somente pela ferramenta):
+  .venv/bin/python tools/despensa.py cliente equipment --item forno --value false
+  .venv/bin/python tools/despensa.py cliente budget --value 20
 
 Todas as saídas são em R$ e em unidades de base (kg, L, un). Nunca edite
-data/despensa_revisada.json, data/estoque_movimentos.json ou
-numeros/<numero>/config.json direto: o arquivo de movimentos é o ledger e o
-config é a memória do número. Os comandos acima validam, gravam de forma
+data/despensa_revisada.json, data/estoque_movimentos.json ou o config do perfil direto: o arquivo de movimentos é o ledger e
+o config é o perfil do cliente. Os comandos acima validam, gravam de forma
 atômica e registram o histórico."""
 
 from __future__ import annotations
@@ -60,7 +59,7 @@ DEFAULT_CONFIG = ROOT / "config.json"
 DEFAULT_XLSX = ROOT / "despensa_dona_maria.xlsx"  # legado: planilha com duas abas
 DEFAULT_ESTIMATES = ROOT / "data" / "precos_estimados.json"
 DEFAULT_MOVEMENTS = ROOT / "data" / "estoque_movimentos.json"
-DEFAULT_NUMEROS = ROOT / "numeros"
+DEFAULT_NUMERO = "554195116212"
 DEFAULT_BUDGET = 80.00
 DEFAULT_FEE = 0.10
 
@@ -188,7 +187,7 @@ ALIASES = {
 def load_config(path: Path = DEFAULT_CONFIG) -> tuple[float, float]:
     """Lê orçamento e taxa da plataforma do config.json.
 
-    Aceita os campos no topo ou, para pastas por número, em negocio/.
+    Aceita os campos no topo ou em `negocio/`.
     """
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -584,10 +583,7 @@ def resolve_numero(args: argparse.Namespace) -> str:
         digits = re.sub(r"\D", "", str(data.get("numero") or ""))
         if digits:
             return digits
-    raise SystemExit(
-        "Informe --numero (sem +) ou passe --config numeros/<numero>/config.json "
-        "para registrar a conversa."
-    )
+        return DEFAULT_NUMERO
 
 
 def resolve_price_total(
@@ -825,7 +821,7 @@ def evaluate_recipe(
     }
 
 
-def scenarios(cmv: float, platform_fee: float = DEFAULT_FEE) -> list[dict[str, Any]]:
+def scenarios(cmv: float, platform_fee: float = DEFAULT_FEE, extra_margins: tuple[float, ...] = ()) -> list[dict[str, Any]]:
     """Cenários com margem de lucro sobre a venda (lucro / P)."""
     net_rate = 1 - platform_fee
     specs = [
@@ -833,6 +829,15 @@ def scenarios(cmv: float, platform_fee: float = DEFAULT_FEE) -> list[dict[str, A
         ("margem-20", "Margem de 20% sobre a venda", 0.20),
         ("margem-30", "Margem de 30% sobre a venda", 0.30),
     ]
+    existentes = {round(margin, 6) for _, _, margin in specs}
+    for margin in extra_margins:
+        if margin <= 0 or margin >= net_rate:
+            continue
+        if round(margin, 6) in existentes:
+            continue
+        pct = int(round(margin * 100))
+        specs.append((f"margem-{pct}", f"Margem de {pct}% sobre a venda", margin))
+        existentes.add(round(margin, 6))
     out = []
     for key, label, margin in specs:
         # net_rate*P - CMV = margem*P  =>  P = CMV / (net_rate - margem)
@@ -860,6 +865,7 @@ def print_evaluation(
     ev: dict[str, Any],
     show_scenarios: bool = False,
     platform_fee: float = DEFAULT_FEE,
+    extra_margins: tuple[float, ...] = (),
 ) -> None:
     print(f"\nReceita: {ev['nome']}")
     if ev.get("rendimento"):
@@ -890,22 +896,29 @@ def print_evaluation(
                 f"x R$ {br(item['custo_unitario'])}/{item['unidade']} = R$ {br(item['custo'])}"
             )
     if show_scenarios:
-        print_scenarios(ev["cmv"], platform_fee)
+        print_scenarios(ev["cmv"], platform_fee, extra_margins)
 
 
-def print_scenarios(cmv: float, platform_fee: float = DEFAULT_FEE) -> None:
+def print_scenarios(cmv: float, platform_fee: float = DEFAULT_FEE, extra_margins: tuple[float, ...] = ()) -> None:
     rate = f"{1 - platform_fee:.2f}".replace(".", ",")
     print(f"\nPreço de venda no delivery (taxa de {platform_fee:.0%} sobre a venda)")
     print(f"CMV = R$ {br(cmv)}")
     print(f"Fórmula: P mínimo = CMV / {rate}  |  Lucro = {rate}*P - CMV")
     print("-" * 78)
     print(f"{'cenário':<42} {'preço':>12} {f'taxa {platform_fee:.0%}':>12} {'líquido':>12} {'lucro':>12}")
-    for s in scenarios(cmv, platform_fee):
+    for s in scenarios(cmv, platform_fee, extra_margins):
         print(
             f"{s['rotulo'][:41]:<42} {br(s['preco']):>12} {br(s['taxa_plataforma']):>12} "
             f"{br(s['receita_liquida']):>12} {br(s['lucro']):>12}"
         )
     print("-" * 78)
+
+
+def _margin_fraction(value: float | None) -> float | None:
+    """Aceita 25 (pontos percentuais) ou 0.25 (decimal) e devolve 0.25."""
+    if value is None:
+        return None
+    return value / 100.0 if value > 1 else value
 
 
 def build_quote(
@@ -914,8 +927,18 @@ def build_quote(
     price_override: float | None = None,
     budget: float = DEFAULT_BUDGET,
     platform_fee: float = DEFAULT_FEE,
+    margin: float | None = None,
 ) -> dict[str, Any]:
-    scens = scenarios(ev["cmv"], platform_fee)
+    margin = _margin_fraction(margin)
+    if margin is not None and margin >= 1 - platform_fee:
+        raise SystemExit(
+            f"Margem inválida: {margin:.0%} é maior ou igual à margem máxima "
+            f"({1 - platform_fee:.0%}) com taxa de {platform_fee:.0%}."
+        )
+    extra = (margin,) if margin is not None else ()
+    if margin is not None:
+        scenario_id = "equilibrio" if margin == 0 else f"margem-{int(round(margin * 100))}"
+    scens = scenarios(ev["cmv"], platform_fee, extra)
     chosen = next((s for s in scens if s["id"] == scenario_id), None)
     if price_override is not None:
         chosen = {
@@ -925,7 +948,10 @@ def build_quote(
             "preco": r2(price_override),
         }
     if chosen is None:
-        raise SystemExit(f"Cenário desconhecido: {scenario_id}. Use: equilibrio, margem-20, margem-30.")
+        raise SystemExit(
+            f"Cenário desconhecido: {scenario_id}. Use: equilibrio, margem-20, margem-30 "
+            "ou a margem informada (ex.: margem-25)."
+        )
     fee_amount = r2(chosen["preco"] * platform_fee)
     net = r2(chosen["preco"] - fee_amount)
     profit = r2(net - ev["cmv"])
@@ -946,14 +972,51 @@ def build_quote(
     }
 
 
+def build_menu_evaluation(
+    recipe_paths: list[str],
+    stock: dict[str, dict[str, Any]],
+    estimates: dict[str, dict[str, float]],
+    aliases: dict[str, str],
+    budget: float,
+) -> dict[str, Any]:
+    """Soma os ingredientes de várias receitas e compara o conjunto com a despensa."""
+    recipes: list[dict[str, Any]] = []
+    aggregated: dict[tuple[str, str], float] = {}
+    labels: dict[tuple[str, str], str] = {}
+    for raw in recipe_paths:
+        path = Path(raw)
+        try:
+            recipe = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            raise SystemExit(f"Receita não encontrada: {path}")
+        recipes.append(recipe)
+        for item in recipe.get("ingredientes", []):
+            qty, unit = recipe_qty(float(item["quantidade"]), item.get("unidade", "un"))
+            key = (norm(item["ingrediente"]), unit)
+            aggregated[key] = aggregated.get(key, 0.0) + qty
+            labels.setdefault(key, str(item["ingrediente"]))
+    menu = {
+        "id": "menu",
+        "nome": "Cardápio — " + " + ".join(str(r.get("nome", "Receita")) for r in recipes),
+        "rendimento": " + ".join(str(r.get("rendimento", "")) for r in recipes if r.get("rendimento")),
+        "fontes": [src for r in recipes for src in r.get("fontes", [])],
+        "ingredientes": [
+            {"ingrediente": labels[key], "quantidade": qty, "unidade": key[1]}
+            for key, qty in sorted(aggregated.items(), key=lambda kv: (kv[0][0], kv[0][1]))
+        ],
+    }
+    return evaluate_recipe(menu, stock, estimates, aliases, budget)
+
+
 def write_quote(
     ev: dict[str, Any],
     scenario_id: str,
     price_override: float | None = None,
     budget: float = DEFAULT_BUDGET,
     platform_fee: float = DEFAULT_FEE,
+    margin: float | None = None,
 ) -> Path:
-    q = build_quote(ev, scenario_id, price_override, budget, platform_fee)
+    q = build_quote(ev, scenario_id, price_override, budget, platform_fee, margin)
     out_dir = ROOT / "cardapio"
     out_dir.mkdir(exist_ok=True)
     safe_id = "".join(c if c.isalnum() or c in "-_" else "-" for c in str(ev["id"])).strip("-")
@@ -987,6 +1050,9 @@ def write_quote(
         "| Ingrediente | Quantidade | Usado | Custo unitário | Custo |",
         "|---|---:|---:|---:|---:|",
     ]
+    if s.get("margem_alvo") is not None:
+        m = float(s["margem_alvo"])
+        lines.append(f"- Preço com margem de {m:.0%}: CMV / ({rate} − {f'{m:.2f}'.replace('.', ',')}) = R$ {br(s['preco'])}")
     for item in q["ingredientes"]:
         lines.append(
             f"| {item['ingrediente']} | {fmt_qty(item['quantidade'], item['unidade'])} | "
@@ -1451,7 +1517,9 @@ def cmd_stock_history(args: argparse.Namespace) -> None:
 def _client_config_path(args: argparse.Namespace) -> Path:
     if getattr(args, "config", None):
         return Path(args.config)
-    return Path(args.base_dir) / "numeros" / args.numero / "config.json"
+    if getattr(args, "numero", None):
+        return Path(args.base_dir) / "numeros" / args.numero / "config.json"
+    return DEFAULT_CONFIG
 
 
 def _load_client_config(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]:
@@ -1465,10 +1533,13 @@ def _load_client_config(args: argparse.Namespace) -> tuple[Path, dict[str, Any]]
     if not isinstance(config, dict):
         raise SystemExit(f"config.json deve ser um objeto: {path}")
     numero = re.sub(r"\D", "", str(config.get("numero") or ""))
-    if numero and numero != args.numero:
-        raise SystemExit(
-            f"O config de {path} pertence ao número {numero}, não a {args.numero}."
-        )
+    args_numero = getattr(args, "numero", None)
+    if args_numero:
+        args_digits = re.sub(r"\D", "", str(args_numero))
+        if numero and args_digits and numero != args_digits:
+            raise SystemExit(
+                f"O config de {path} pertence ao cliente {numero}, não a {args_numero}."
+            )
     return path, config
 
 
@@ -1602,10 +1673,31 @@ def cmd_cliente_pedido(args: argparse.Namespace) -> None:
     print("Pedido/referência registrada.")
 
 
+def cmd_cliente_profile(args: argparse.Namespace) -> None:
+    path, config = _load_client_config(args)
+    base = config.get("base") or {"nome": "Dona Maria", "negocio": "Sabor da Maria"}
+    dados = config.get("dados") or {}
+    negocio = config.get("negocio") or {}
+    budget = negocio.get("orcamento_complementos", config.get("orcamento_complementos", 0))
+    fee = negocio.get("taxa_plataforma", config.get("taxa_plataforma", 0))
+    if args.json_output:
+        print(json.dumps(config, ensure_ascii=False, indent=2))
+        return
+    print(f"Perfil: {base.get('nome', '?')} / {base.get('negocio', '?')}")
+    print(f"Status: {config.get('status', '?')}")
+    print(f"Orçamento: R$ {br(float(budget))}")
+    print(f"Taxa: {float(fee):.0%}")
+    print(f"Cidade: {base.get('cidade') or '—'}")
+    print(f"Plataforma: {base.get('plataforma_entrega') or '—'}")
+    print(f"Equipamentos: {dados.get('equipamentos') or '—'}")
+    print(f"Habilidades: {dados.get('habilidades') or '—'}")
+    print(f"Pendências: {len(config.get('pendencias') or [])}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Consultoria de despensa, CMV e preço — Dona Maria")
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--config", default=str(DEFAULT_CONFIG), help="config.json com orçamento e taxa")
+    common.add_argument("--config", default=str(DEFAULT_CONFIG), help="config com orçamento e taxa (padrão: perfil da Dona Maria)")
     common.add_argument("--budget", type=parse_money, default=None, help="Substitui o orçamento do config.json")
     common.add_argument("--dados", default=str(DEFAULT_JSON), help="JSON da despensa (padrão)")
     common.add_argument("--xlsx", default=None, help="Legado: planilha com as abas Despensa e Precos")
@@ -1622,12 +1714,16 @@ def main() -> None:
     p_buy.add_argument("--ja-gastou", type=parse_money, default=0.0, help="Já comprometido nas compras da conversa")
     p_match = sub.add_parser("match", parents=[common], help="Compara uma receita com a despensa")
     p_match.add_argument("recipe")
+    p_match_menu = sub.add_parser("match-menu", parents=[common], help="Compara um conjunto de receitas com a despensa")
+    p_match_menu.add_argument("recipes", nargs="+", help="um ou mais arquivos de receita")
     p_price = sub.add_parser("price", parents=[common], help="Calcula CMV e cenários de preço")
     p_price.add_argument("recipe")
+    p_price.add_argument("--margem", type=float, default=None, help="Margem alvo sobre a venda em pontos (ex.: 25)")
     p_quote = sub.add_parser("quote", parents=[common], help="Gera um resumo de preço escolhido")
     p_quote.add_argument("recipe")
     p_quote.add_argument("--scenario", default="margem-20")
     p_quote.add_argument("--price", type=parse_money, default=None)
+    p_quote.add_argument("--margem", type=float, default=None, help="Margem alvo sobre a venda em pontos (ex.: 25)")
 
     p_stock = sub.add_parser("stock", help="Registra movimentos de estoque (consumo, compra, ajuste)")
     p_stock_sub = p_stock.add_subparsers(dest="stock_cmd", required=True)
@@ -1635,32 +1731,34 @@ def main() -> None:
     p_consume = p_stock_sub.add_parser("consume", parents=[common], help="Descrega quantidade usada do estoque")
     p_consume.add_argument("tokens", nargs="+", help="ingrediente, quantidade e unidade")
     p_consume.add_argument("--motivo", default="uso", help="Motivo do uso (entra no histórico)")
-    p_consume.add_argument("--numero", default=None, help="WhatsApp sem +, para registrar a conversa")
+    p_consume.add_argument("--numero", default=None, help="Número do cliente (opcional; padrão: Dona Maria)")
 
     p_restock = p_stock_sub.add_parser("restock", parents=[common], help="Registra compra/entrada de estoque")
     p_restock.add_argument("tokens", nargs="+", help="ingrediente, quantidade e unidade")
     p_restock.add_argument("--preco", type=parse_money, default=None, help="Preço total pago pela quantidade")
     p_restock.add_argument("--preco-unitario", type=parse_money, default=None, help="Preço por kg/L/un")
     p_restock.add_argument("--motivo", default="compra registrada", help="Motivo da entrada")
-    p_restock.add_argument("--numero", default=None, help="WhatsApp sem +, para registrar a conversa")
+    p_restock.add_argument("--numero", default=None, help="Número do cliente (opcional; padrão: Dona Maria)")
 
     p_adjust = p_stock_sub.add_parser("adjust", parents=[common], help="Corrige a contagem para uma quantidade absoluta")
     p_adjust.add_argument("tokens", nargs="+", help="ingrediente, quantidade final e unidade")
     p_adjust.add_argument("--motivo", required=True, help="Motivo do ajuste (ex.: conta física)")
-    p_adjust.add_argument("--numero", default=None, help="WhatsApp sem +, para registrar a conversa")
+    p_adjust.add_argument("--numero", default=None, help="Número do cliente (opcional; padrão: Dona Maria)")
 
     p_history = p_stock_sub.add_parser("history", parents=[common], help="Mostra o histórico de movimentos")
     p_history.add_argument("--item", default=None, help="Filtrar por ingrediente")
-    p_history.add_argument("--numero", default=None, help="Filtrar por WhatsApp")
+    p_history.add_argument("--numero", default=None, help="Filtrar por número do cliente (opcional)")
 
     client_common = argparse.ArgumentParser(add_help=False)
-    client_common.add_argument("--numero", required=True, help="WhatsApp sem +")
-    client_common.add_argument("--config", default=None, help="Caminho do config.json (padrão: numeros/<numero>/config.json)")
-    client_common.add_argument("--base-dir", default=str(ROOT), help="Raiz dos números (padrão: repositório)")
+    client_common.add_argument("--numero", default=None, help="Número do cliente (opcional; padrão: Dona Maria)")
+    client_common.add_argument("--config", default=None, help="Caminho do config.json (padrão: perfil da Dona Maria)")
+    client_common.add_argument("--base-dir", default=str(ROOT), help="Raiz dos perfis (padrão: repositório)")
+    client_common.add_argument("--json", dest="json_output", action="store_true", help="Saída em JSON")
 
-    p_cliente = sub.add_parser("cliente", help="Atualiza dados do número (perfil, orçamento, histórico)")
+    p_cliente = sub.add_parser("cliente", help="Atualiza dados do cliente (perfil, orçamento, histórico)")
     p_cliente_sub = p_cliente.add_subparsers(dest="cliente_cmd", required=True)
 
+    p_c_profile = p_cliente_sub.add_parser("profile", parents=[client_common], help="Mostra o perfil da cliente")
     p_c_equip = p_cliente_sub.add_parser("equipment", parents=[client_common], help="Define um equipamento do perfil")
     p_c_equip.add_argument("--item", required=True, help="Chave, ex.: forno, fogao_bocas")
     p_c_equip.add_argument("--value", required=True, type=parse_bool_null, help="true, false ou null")
@@ -1703,7 +1801,9 @@ def main() -> None:
         return
 
     if args.cmd == "cliente":
-        if args.cliente_cmd == "equipment":
+        if args.cliente_cmd == "profile":
+            cmd_cliente_profile(args)
+        elif args.cliente_cmd == "equipment":
             cmd_cliente_equipment(args)
         elif args.cliente_cmd == "skill":
             cmd_cliente_skill(args)
@@ -1734,6 +1834,15 @@ def main() -> None:
 
     estimates = load_estimates()
 
+    if args.cmd == "match-menu":
+        ev = build_menu_evaluation(args.recipes, stock, estimates, aliases, budget)
+        if args.json_output:
+            print(json.dumps(ev, ensure_ascii=False, indent=2))
+        else:
+            print(f"\nCardápio: {ev['nome']}")
+            print_evaluation(ev, show_scenarios=False, platform_fee=platform_fee)
+        return
+
     if args.cmd == "inventory":
         if args.json_output:
             print(json.dumps({
@@ -1758,7 +1867,7 @@ def main() -> None:
             return
         movimentos = len(state.get("movimentos", []))
         print(f"Despensa efetiva ({len(stock)} itens; {movimentos} movimento{'s' if movimentos != 1 else ''})")
-        print(f"Orçamento para complementos: R$ {br(budget)} ({Path(args.config).name})")
+        print(f"Orçamento para complementos: R$ {br(budget)} (" + ("perfil da Dona Maria" if Path(args.config).resolve() == DEFAULT_CONFIG.resolve() else Path(args.config).name) + ")")
         print(f"{'ingrediente':<40} {'estoque':>16} {'custo unit.':>16}")
         for key, item in sorted(stock.items(), key=lambda kv: kv[1]["nome"].lower()):
             custo = (
@@ -1791,6 +1900,8 @@ def main() -> None:
 
     recipe = json.loads(Path(args.recipe).read_text(encoding="utf-8"))
     ev = evaluate_recipe(recipe, stock, estimates, aliases, budget)
+    margin = _margin_fraction(getattr(args, "margem", None))
+    extra_margins = (margin,) if margin is not None else ()
 
     if args.cmd == "match":
         if args.json_output:
@@ -1801,14 +1912,14 @@ def main() -> None:
         if args.json_output:
             print(json.dumps(ev, ensure_ascii=False, indent=2))
         else:
-            print_evaluation(ev, show_scenarios=True, platform_fee=platform_fee)
+            print_evaluation(ev, show_scenarios=True, platform_fee=platform_fee, extra_margins=extra_margins)
     elif args.cmd == "quote":
-        path = write_quote(ev, args.scenario, args.price, budget, platform_fee)
+        path = write_quote(ev, args.scenario, args.price, budget, platform_fee, margin)
         if args.json_output:
-            print(json.dumps(build_quote(ev, args.scenario, args.price, budget, platform_fee), ensure_ascii=False, indent=2))
+            print(json.dumps(build_quote(ev, args.scenario, args.price, budget, platform_fee, margin), ensure_ascii=False, indent=2))
         else:
             print(f"Resumo gerado: {path.relative_to(ROOT)}")
-            print_evaluation(ev, show_scenarios=True, platform_fee=platform_fee)
+            print_evaluation(ev, show_scenarios=True, platform_fee=platform_fee, extra_margins=extra_margins)
 
 
 if __name__ == "__main__":

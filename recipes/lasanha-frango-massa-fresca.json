@@ -1,0 +1,25 @@
+{
+  "nome": "Lasanha de frango com massa fresca e bechamel",
+  "rendimento": "6 porções",
+  "fontes": [
+    "Receita E'Fácil, 'Lasanha de Frango Receita: 5 Passos para Ficar Cremosa', https://www.receitaefacil.com/receitas/lasanha-de-frango-receita, acesso em 24/12/2026. Adaptação: massa fresca em vez de massas pré-cozidas (500 g); bechamel feita na hora com manteiga, farinha e leite; noz-moscada omitida por não estar na despensa."
+  ],
+  "equipamentos": ["forno"],
+  "habilidades": ["fazer bechamel", "montar e assar lasanha"],
+  "ingredientes": [
+    {"ingrediente": "peito de frango", "quantidade": 0.5, "unidade": "kg"},
+    {"ingrediente": "cebola", "quantidade": 0.15, "unidade": "kg"},
+    {"ingrediente": "alho", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "tomate", "quantidade": 0.3, "unidade": "kg"},
+    {"ingrediente": "extrato", "quantidade": 0.03, "unidade": "kg"},
+    {"ingrediente": "manteiga", "quantidade": 0.05, "unidade": "kg"},
+    {"ingrediente": "farinha de trigo", "quantidade": 0.05, "unidade": "kg"},
+    {"ingrediente": "leite integral", "quantidade": 0.5, "unidade": "L"},
+    {"ingrediente": "Queijo mussarela", "quantidade": 0.3, "unidade": "kg"},
+    {"ingrediente": "Queijo parmesão ralado", "quantidade": 0.05, "unidade": "kg"},
+    {"ingrediente": "massa fresca", "quantidade": 0.5, "unidade": "kg"},
+    {"ingrediente": "azeite de oliva extra virgem", "quantidade": 0.015, "unidade": "L"},
+    {"ingrediente": "Sal", "quantidade": 0.005, "unidade": "kg"},
+    {"ingrediente": "pimenta do reino", "quantidade": 0.002, "unidade": "kg"}
+  ]
+}

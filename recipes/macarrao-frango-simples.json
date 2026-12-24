@@ -1,0 +1,20 @@
+{
+  "nome": "Macarrão com frango simples",
+  "rendimento": "4 porções",
+  "fontes": [
+    "Cozinha Econômica, 'Macarrão com Frango Simples (Fácil e Econômico)', https://www.cozinhaeconomica.com.br/receita/macarrao-com-frango-simples/, acesso em 24/12/2026."
+  ],
+  "equipamentos": ["panela"],
+  "habilidades": ["refogar", "cozinhar macarrão"],
+  "ingredientes": [
+    {"ingrediente": "macarrão espaguete", "quantidade": 0.25, "unidade": "kg"},
+    {"ingrediente": "peito de frango", "quantidade": 0.3, "unidade": "kg"},
+    {"ingrediente": "cebola", "quantidade": 0.1, "unidade": "kg"},
+    {"ingrediente": "alho", "quantidade": 0.01, "unidade": "kg"},
+    {"ingrediente": "tomate", "quantidade": 0.2, "unidade": "kg"},
+    {"ingrediente": "óleo de soja", "quantidade": 0.015, "unidade": "L"},
+    {"ingrediente": "salsinha (cheiro-verde)", "quantidade": 0.005, "unidade": "kg"},
+    {"ingrediente": "Sal", "quantidade": 0.005, "unidade": "kg"},
+    {"ingrediente": "pimenta do reino", "quantidade": 0.002, "unidade": "kg"}
+  ]
+}
